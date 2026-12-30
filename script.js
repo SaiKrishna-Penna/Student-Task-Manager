@@ -404,6 +404,7 @@ function displayTasks(filteredTasks) {
         taskElement.className = "task-item"
             + (task.completed ? " completed" : "")
             + (dueStatus ? " " + dueStatus : "");
+        taskElement.classList.add("category-" + task.category.toLowerCase());
 
         if (task.id === lastAddedId) {
             taskElement.classList.add("enter");
@@ -1047,6 +1048,38 @@ importInput.addEventListener("change", importTasks);
 taskList.addEventListener("change", handleTaskListChange);
 
 taskList.addEventListener("click", handleTaskListClick);
+
+const cursorLight = document.createElement("div");
+cursorLight.className = "cursor-light";
+cursorLight.setAttribute("aria-hidden", "true");
+document.body.appendChild(cursorLight);
+
+document.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch" || document.documentElement.getAttribute("data-theme") !== "dark") {
+        cursorLight.classList.remove("active");
+        return;
+    }
+
+    if (document.querySelector(".modal-overlay:not([hidden])")) {
+        cursorLight.classList.remove("active");
+        return;
+    }
+
+    const target = event.target instanceof Element
+        ? event.target.closest(".main-content, .stat-card, .task-item, button, input, select, .date-display, .sidebar, .mobile-header, .task-form-section, .task-list-section, .section-heading, .task-toolbar, .sidebar-note")
+        : null;
+
+    if (!target) {
+        cursorLight.classList.remove("active");
+        return;
+    }
+
+    cursorLight.style.left = event.clientX + "px";
+    cursorLight.style.top = event.clientY + "px";
+    cursorLight.classList.add("active");
+});
+
+document.addEventListener("pointerleave", () => cursorLight.classList.remove("active"));
 
 // =====================================
 // 15B. DARK MODE
